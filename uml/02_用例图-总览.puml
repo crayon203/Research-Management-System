@@ -1,0 +1,29 @@
+@startuml 用例总览
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontSize 14
+skinparam defaultFontName Microsoft YaHei
+
+title 科研台账管理系统 - 用例总览
+
+left to right direction
+
+actor Admin as "科研秘书"
+actor Teacher as "教师"
+
+usecase (科研项目管理) as PKG1
+usecase (科研论文管理) as PKG2
+usecase (科研业绩点管理) as PKG3
+usecase (系统功能) as PKG4
+
+Admin --> PKG1
+Admin --> PKG2
+Admin --> PKG3
+Admin --> PKG4
+
+Teacher --> PKG1
+Teacher --> PKG2
+Teacher --> PKG3
+Teacher --> PKG4
+
+@enduml

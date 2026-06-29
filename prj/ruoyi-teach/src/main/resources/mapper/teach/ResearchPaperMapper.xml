@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ResearchPaperMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.ResearchPaper">
+        <id property="id" column="Id" />
+        <result property="title" column="Title" />
+        <result property="author" column="Author" />
+        <result property="journal" column="Journal" />
+        <result property="type" column="Type" />
+        <result property="level" column="Level" />
+        <result property="createBy" column="CreateBy" />
+        <result property="updateBy" column="UpdateBy" />
+        <result property="createTime" column="CreateTime" />
+        <result property="updateTime" column="UpdateTime" />
+        <result property="deleteTime" column="DeleteTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,Title,Author,Journal,Type,Level,
+        CreateBy,UpdateBy,CreateTime,UpdateTime,DeleteTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_paper
+        <where>
+            <if test="title != null and title != ''">
+                <bind name="titlePattern" value="'%' + title + '%'" />
+                AND Title LIKE #{titlePattern}
+            </if>
+            <if test="author != null and author != ''">
+                <bind name="authorPattern" value="'%' + author + '%'" />
+                AND Author LIKE #{authorPattern}
+            </if>
+            <if test="journal != null and journal != ''">
+                <bind name="journalPattern" value="'%' + journal + '%'" />
+                AND Journal LIKE #{journalPattern}
+            </if>
+            <if test="type != null and type != ''">
+                <bind name="typePattern" value="'%' + type + '%'" />
+                AND Type LIKE #{typePattern}
+            </if>
+            <if test="level != null and level != ''">
+                <bind name="levelPattern" value="'%' + level + '%'" />
+                AND Level LIKE #{levelPattern}
+            </if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_paper
+        WHERE
+            Id = #{id}
+    </select>
+
+    <insert id="addResearchPaper" parameterType="com.ruoyi.teach.domain.entity.ResearchPaper">
+        INSERT INTO research_paper (
+            Title,
+            Author,
+            Journal,
+            Type,
+            Level,
+            CreateBy,
+            UpdateBy,
+            CreateTime,
+            UpdateTime
+        ) VALUES (
+            #{title},
+            #{author},
+            #{journal},
+            #{type},
+            #{level},
+            #{createBy},
+            #{updateBy},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="updateResearchPaper" parameterType="com.ruoyi.teach.domain.entity.ResearchPaper">
+        UPDATE research_paper
+        <set>
+            <if test="title != null">Title = #{title},</if>
+            <if test="author != null">Author = #{author},</if>
+            <if test="journal != null">Journal = #{journal},</if>
+            <if test="type != null">Type = #{type},</if>
+            <if test="level != null">Level = #{level},</if>
+            <if test="updateBy != null">UpdateBy = #{updateBy},</if>
+            UpdateTime = NOW()
+        </set>
+        WHERE
+            Id = #{id}
+    </update>
+
+    <delete id="deleteResearchPaper">
+        DELETE FROM research_paper
+        WHERE
+            Id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,64 @@
+@startuml 系统架构图
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam componentStyle rectangle
+
+title 科研台账管理系统 - 系统架构图
+
+package "前端 (Vue 3 + Vite)" as Frontend #LightBlue {
+  [Vue Router] as Router
+  [Vuex Store] as Store
+  [Element Plus UI] as UI
+  [Axios HTTP] as Axios
+  Router --> Store
+  Store --> Axios
+}
+
+package "Vite 代理层" as Proxy #LightYellow {
+  [api1 → / 重写] as ViteProxy
+}
+
+package "后端 (Flask + SQLAlchemy)" as Backend #LightGreen {
+  package "Blueprint 路由层" as Routes {
+    [project_info_bp\n/research/projectinfo] as ProjectBP
+    [paper_info_bp\n/research/paperinfo] as PaperBP
+    [achievement_info_bp\n/research/achievementinfo] as AchievementBP
+  }
+
+  package "Service 业务层" as Services {
+    [ProjectInfoService] as ProjectSvc
+    [PaperInfoService] as PaperSvc
+    [AchievementInfoService] as AchievementSvc
+  }
+
+  package "Model 数据层" as Models {
+    [ProjectInfo] as ProjectModel
+    [PaperInfo] as PaperModel
+    [AchievementInfo] as AchievementModel
+  }
+
+  ProjectBP --> ProjectSvc
+  PaperBP --> PaperSvc
+  AchievementBP --> AchievementSvc
+  ProjectSvc --> ProjectModel
+  PaperSvc --> PaperModel
+  AchievementSvc --> AchievementModel
+}
+
+database "MySQL\n(vueworkdb_teach)" as DB #LightCoral {
+  [project_info]
+  [research_paper]
+  [research_achievement]
+}
+
+Axios --> ViteProxy : /api1/**
+ViteProxy --> Routes : http://127.0.0.1:5000
+Models --> DB : SQLAlchemy ORM
+
+note right of Proxy
+  Vite 开发代理：
+  /api1 → http://127.0.0.1:5000
+  重写去掉 /api1 前缀
+end note
+
+@enduml

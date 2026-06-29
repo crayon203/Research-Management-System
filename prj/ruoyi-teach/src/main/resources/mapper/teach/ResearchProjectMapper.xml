@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ResearchProjectMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.ResearchProject">
+        <id property="id" column="Id" />
+        <result property="prjName" column="PrjName" />
+        <result property="prjCode" column="PrjCode" />
+        <result property="prjStatus" column="PrjStatus" />
+        <result property="manager" column="Manager" />
+        <result property="createBy" column="CreateBy" />
+        <result property="updateBy" column="UpdateBy" />
+        <result property="createTime" column="CreateTime" />
+        <result property="updateTime" column="UpdateTime" />
+        <result property="deleteTime" column="DeleteTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,PrjName,PrjCode,PrjStatus,Manager,
+        CreateBy,UpdateBy,CreateTime,UpdateTime,DeleteTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_project
+        <where>
+            <if test="prjName != null and prjName != ''">
+                <bind name="namePattern" value="'%' + prjName + '%'" />
+                AND PrjName LIKE #{namePattern}
+            </if>
+            <if test="prjCode != null and prjCode != ''">
+                <bind name="codePattern" value="'%' + prjCode + '%'" />
+                AND PrjCode LIKE #{codePattern}
+            </if>
+            <if test="manager != null and manager != ''">
+                <bind name="managerPattern" value="'%' + manager + '%'" />
+                AND Manager LIKE #{managerPattern}
+            </if>
+            <if test="status != null and status != ''">
+                AND PrjStatus = #{status}
+            </if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM
+            research_project
+        WHERE
+            Id = #{id}
+    </select>
+
+    <insert id="addResearchProject" parameterType="com.ruoyi.teach.domain.entity.ResearchProject">
+        INSERT INTO research_project (
+            PrjName,
+            PrjCode,
+            PrjStatus,
+            Manager,
+            CreateBy,
+            UpdateBy,
+            CreateTime,
+            UpdateTime
+        ) VALUES (
+            #{prjName},
+            #{prjCode},
+            #{prjStatus},
+            #{manager},
+            #{createBy},
+            #{updateBy},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="updateResearchProject" parameterType="com.ruoyi.teach.domain.entity.ResearchProject">
+        UPDATE research_project
+        <set>
+            <if test="prjName != null">PrjName = #{prjName},</if>
+            <if test="prjCode != null">PrjCode = #{prjCode},</if>
+            <if test="prjStatus != null">PrjStatus = #{prjStatus},</if>
+            <if test="manager != null">Manager = #{manager},</if>
+            <if test="updateBy != null">UpdateBy = #{updateBy},</if>
+            UpdateTime = NOW()
+        </set>
+        WHERE
+            Id = #{id}
+    </update>
+
+    <delete id="deleteResearchProject">
+        DELETE FROM research_project
+        WHERE
+            Id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,61 @@
+@startuml 时序图
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+skinparam defaultFontSize 40
+skinparam defaultFontName Microsoft YaHei
+skinparam titleFontSize 40
+skinparam titleFontStyle bold
+skinparam actorFontSize 40
+skinparam actorFontStyle bold
+skinparam participantFontSize 40
+skinparam participantFontStyle bold
+skinparam sequenceMessageFontSize 40
+skinparam sequenceLifeLineFontSize 40
+skinparam noteFontSize 40
+
+title 科研台账管理系统 - 查询科研论文列表时序图
+
+actor "用户\n(浏览器)" as User
+participant "Vue 前端\n(Vite :7789)" as Vue
+participant "Vite 代理\n(proxy)" as Proxy
+participant "Flask 后端\n(:5000)" as Flask
+participant "Blueprint\n(paper_info_bp)" as BP
+participant "Service\n(PaperInfoService)" as Svc
+participant "Model\n(PaperInfo)" as Model
+database "MySQL\n(vueworkdb_teach)" as DB
+
+== 登录阶段 ==
+User -> Vue : 输入用户名/密码/验证码
+Vue -> Proxy : POST /api1/system/user/login
+Proxy -> Proxy : 去掉 /api1 前缀
+Proxy -> Flask : POST /system/user/login
+Flask -> Flask : 验证用户名密码\n生成 JWT Token
+Flask --> User : { token, user, menus, permissions }
+
+== 导航到科研论文页面 ==
+User -> Vue : 点击"科研管理 → 科研论文"
+Vue -> Proxy : GET /api1/api/v1/menuRole\nHeader: AUTH-TOKEN
+Proxy -> Flask : GET /api/v1/menuRole
+Flask -> Flask : 解析 JWT → 查角色 → 查菜单 → 构建树
+Flask --> Vue : 菜单路由 JSON
+Vue -> Vue : router.addRoute()\n动态注册论文路由
+Vue -> Vue : 跳转至 /research/paper
+Vue -> Vue : 组件 mounted() → 自动触发 handleQuery()
+
+== 数据加载阶段 ==
+Vue -> Proxy : GET /api1/research/paperinfo/list\n?page=1&page_size=10
+Proxy -> Flask : GET /research/paperinfo/list?page=1&page_size=10
+Flask -> BP : 路由匹配 → get_paper_list()
+BP -> Svc : get_all_papers(db, page=1, page_size=10)
+Svc -> Model : query().filter(DeleteTime.is_(None))\n.offset().limit().all()
+Model -> DB : SELECT * FROM research_paper\nWHERE delete_time IS NULL\nLIMIT 10 OFFSET 0
+DB --> Model : [(Id=221, Title="hh", ...), ...]
+Model --> Svc : List[PaperInfo]
+Svc --> BP : (papers, total=15)
+BP --> Flask : jsonify({code:200, data:{list:[...], total:15}})
+Flask --> Vue : HTTP 200 JSON
+Vue -> Vue : tableData = response.data.list\ntotal = response.data.total
+Vue --> User : 渲染论文表格（15 条，第 1 页）
+
+@enduml

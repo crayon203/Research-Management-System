@@ -1,0 +1,83 @@
+@startuml 用例详图
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontSize 14
+skinparam defaultFontName Microsoft YaHei
+
+title 科研台账管理系统 - 用例详图
+
+actor "科研秘书\n(管理员)" as Admin
+actor "教师\n(普通用户)" as Teacher
+
+rectangle "科研台账管理系统" {
+
+  package "科研项目管理" {
+    usecase (新增项目) as U01
+    usecase (编辑项目) as U02
+    usecase (删除项目) as U03
+    usecase (查询列表) as U04
+    usecase (查看详情) as U05
+  }
+
+  package "科研论文管理" {
+    usecase (新增论文) as U06
+    usecase (编辑论文) as U07
+    usecase (删除论文) as U08
+    usecase (查询列表) as U09
+    usecase (查看详情) as U10
+  }
+
+  package "科研业绩点管理" {
+    usecase (新增业绩点) as U11
+    usecase (编辑业绩点) as U12
+    usecase (删除业绩点) as U13
+    usecase (查询列表) as U14
+    usecase (查看详情) as U15
+  }
+
+  package "系统功能" {
+    usecase (用户登录) as U16
+    usecase (角色权限) as U17
+    usecase (模糊查询) as U18
+    usecase (分页浏览) as U19
+  }
+
+}
+
+Admin --> U01
+Admin --> U02
+Admin --> U03
+Admin --> U04
+Admin --> U05
+Admin --> U06
+Admin --> U07
+Admin --> U08
+Admin --> U09
+Admin --> U10
+Admin --> U11
+Admin --> U12
+Admin --> U13
+Admin --> U14
+Admin --> U15
+Admin --> U17
+Admin --> U16
+Admin --> U18
+Admin --> U19
+
+Teacher --> U04
+Teacher --> U05
+Teacher --> U09
+Teacher --> U10
+Teacher --> U14
+Teacher --> U15
+Teacher --> U16
+Teacher --> U18
+Teacher --> U19
+
+note right of U03
+  软删除机制
+  DeleteTime 字段
+  数据可追溯可恢复
+end note
+
+@enduml

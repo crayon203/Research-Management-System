@@ -1,0 +1,118 @@
+@startuml ER图
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title 科研台账管理系统 - ER 图（数据库表结构）
+
+entity "project_info\n(科研项目表)" as project {
+  * **Id** : INT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  * PrjName : VARCHAR(45) <<项目名称>>
+  PrjCode : VARCHAR(100) <<项目编码>>
+  PrjType : BIGINT <<项目类型>>
+  PrjStatus : VARCHAR(45) <<项目状态>>
+  PrjDesc : VARCHAR(245) <<项目描述>>
+  StartDate : DATETIME <<开始日期>>
+  EndDate : DATETIME <<结束日期>>
+  Manager : VARCHAR(45) <<负责人>>
+  Money : DECIMAL(10,0) <<项目金额>>
+  Remark : VARCHAR(245) <<备注>>
+  --
+  CreateBy : VARCHAR(45) <<创建人>>
+  UpdateBy : VARCHAR(45) <<更新人>>
+  CreateTime : DATETIME <<创建时间>>
+  UpdateTime : DATETIME <<更新时间>>
+  DeleteTime : DATETIME <<删除时间(软删除标记)>>
+}
+
+entity "research_paper\n(科研论文表)" as paper {
+  * **Id** : INT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  * Title : VARCHAR(245) <<论文标题>>
+  Author : VARCHAR(45) <<作者>>
+  Type : VARCHAR(45) <<论文类型>>
+  Code : VARCHAR(45) <<论文编码>>
+  PublishDate : DATE <<发表日期>>
+  Journal : VARCHAR(45) <<发表期刊>>
+  Orgnization : VARCHAR(45) <<所属机构>>
+  Level : VARCHAR(45) <<论文等级>>
+  --
+  CreateBy : VARCHAR(45) <<创建人>>
+  UpdateBy : VARCHAR(45) <<更新人>>
+  CreateTime : DATETIME <<创建时间>>
+  UpdateTime : DATETIME <<更新时间>>
+  DeleteTime : DATETIME <<删除时间(软删除标记)>>
+}
+
+entity "research_achievement\n(科研业绩点表)" as achievement {
+  * **Id** : INT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  * AchievementName : VARCHAR(245) <<业绩名称>>
+  AchievementType : VARCHAR(45) <<业绩类型>>
+  Level : VARCHAR(45) <<业绩等级>>
+  Organization : VARCHAR(245) <<颁发机构>>
+  Status : VARCHAR(1) <<状态 (0正常/1停用)>>
+  --
+  CreateBy : VARCHAR(45) <<创建人>>
+  UpdateBy : VARCHAR(45) <<更新人>>
+  CreateTime : DATETIME <<创建时间>>
+  UpdateTime : DATETIME <<更新时间>>
+  DeleteTime : DATETIME <<删除时间(软删除标记)>>
+}
+
+entity "sys_users\n(系统用户表)" as users {
+  * user_id : BIGINT <<PK>>
+  --
+  username : VARCHAR(64)
+  password : VARCHAR(128)
+  role_id : INT
+  role_ids : VARCHAR(255)
+  dept_id : INT
+  status : VARCHAR(1)
+  delete_time : DATETIME
+}
+
+entity "sys_menus\n(系统菜单表)" as menus {
+  * menu_id : BIGINT <<PK>>
+  --
+  menu_name : VARCHAR(128)
+  parent_id : INT <<FK→自身>>
+  path : VARCHAR(128)
+  component : VARCHAR(255)
+  menu_type : VARCHAR(1) <<M目录/C菜单/F按钮>>
+  permission : VARCHAR(32)
+  delete_time : DATETIME
+}
+
+entity "sys_role_menus\n(角色-菜单关联表)" as role_menus {
+  * id : BIGINT <<PK>>
+  --
+  role_id : INT <<FK>>
+  menu_id : INT <<FK>>
+}
+
+' 关系
+users ||--o{ role_menus : "role_id"
+menus ||--o{ role_menus : "menu_id"
+
+note bottom of project
+  所有业务表统一采用
+  **软删除机制**：
+  DeleteTime IS NULL → 有效
+  DeleteTime IS NOT NULL → 已删除
+  数据可恢复、可审计
+end note
+
+note bottom of achievement
+  同样的审计字段模式
+  CreateBy / UpdateBy
+  CreateTime / UpdateTime
+  DeleteTime
+end note
+
+note bottom of paper
+  三表的 CRUD 逻辑
+  高度统一，复用性强
+end note
+
+@enduml

@@ -1,0 +1,134 @@
+@startuml 类图
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classAttributeIconSize 0
+
+title 科研台账管理系统 - 后端类图
+
+' ====== 基类 ======
+abstract class Base {
+  + to_dict(): dict
+  + update_from_dict(data: dict): void
+}
+
+' ====== 数据模型层 ======
+class ProjectInfo {
+  + Id: int (PK)
+  + PrjName: str
+  + PrjCode: str
+  + PrjType: int
+  + PrjStatus: str
+  + PrjDesc: str
+  + StartDate: datetime
+  + EndDate: datetime
+  + Manager: str
+  + Money: Decimal
+  + Remark: str
+  + CreateBy: str
+  + UpdateBy: str
+  + CreateTime: datetime
+  + UpdateTime: datetime
+  + DeleteTime: datetime
+}
+
+class PaperInfo {
+  + Id: int (PK)
+  + Title: str
+  + Author: str
+  + Type: str
+  + Code: str
+  + PublishDate: date
+  + Journal: str
+  + Orgnization: str
+  + Level: str
+  + CreateBy: str
+  + UpdateBy: str
+  + CreateTime: datetime
+  + UpdateTime: datetime
+  + DeleteTime: datetime
+}
+
+class AchievementInfo {
+  + Id: int (PK)
+  + AchievementName: str
+  + AchievementType: str
+  + Level: str
+  + Organization: str
+  + Status: str
+  + CreateBy: str
+  + UpdateBy: str
+  + CreateTime: datetime
+  + UpdateTime: datetime
+  + DeleteTime: datetime
+}
+
+Base <|-- ProjectInfo
+Base <|-- PaperInfo
+Base <|-- AchievementInfo
+
+' ====== 服务层 ======
+class ProjectInfoService {
+  + {static} create_project(db, data): ProjectInfo
+  + {static} get_project_by_id(db, id): ProjectInfo
+  + {static} get_all_projects(db, page, page_size): tuple
+  + {static} update_project(db, id, data): ProjectInfo
+  + {static} delete_project(db, id): bool
+}
+
+class PaperInfoService {
+  + {static} create_paper(db, data): PaperInfo
+  + {static} get_paper_by_id(db, id): PaperInfo
+  + {static} get_all_papers(db, page, page_size): tuple
+  + {static} update_paper(db, id, data): PaperInfo
+  + {static} delete_paper(db, id): bool
+}
+
+class AchievementInfoService {
+  + {static} create_achievement(db, data): AchievementInfo
+  + {static} get_achievement_by_id(db, id): AchievementInfo
+  + {static} get_all_achievements(db, page, page_size): tuple
+  + {static} update_achievement(db, id, data): AchievementInfo
+  + {static} delete_achievement(db, id): bool
+}
+
+ProjectInfoService ..> ProjectInfo : 操作
+PaperInfoService ..> PaperInfo : 操作
+AchievementInfoService ..> AchievementInfo : 操作
+
+' ====== 蓝图层 ======
+class project_info_bp <<Blueprint>> {
+  + /create [POST] : create_project()
+  + /<id> [GET] : get_project()
+  + /list [GET] : get_project_list()
+  + /update/<id> [PUT] : update_project()
+  + /delete/<id> [DELETE] : delete_project()
+}
+
+class paper_info_bp <<Blueprint>> {
+  + /create [POST] : create_paper()
+  + /<id> [GET] : get_paper()
+  + /list [GET] : get_paper_list()
+  + /update/<id> [PUT] : update_paper()
+  + /delete/<id> [DELETE] : delete_paper()
+}
+
+class achievement_info_bp <<Blueprint>> {
+  + /create [POST] : create_achievement()
+  + /<id> [GET] : get_achievement()
+  + /list [GET] : get_achievement_list()
+  + /update/<id> [PUT] : update_achievement()
+  + /delete/<id> [DELETE] : delete_achievement()
+}
+
+project_info_bp --> ProjectInfoService : 调用
+paper_info_bp --> PaperInfoService : 调用
+achievement_info_bp --> AchievementInfoService : 调用
+
+note bottom of Base
+  所有模型共享：
+  • to_dict() 序列化
+  • update_from_dict() 反序列化
+  • 软删除通过 DeleteTime 字段
+end note
+
+@enduml

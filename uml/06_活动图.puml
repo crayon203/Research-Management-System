@@ -1,0 +1,64 @@
+@startuml 活动图
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title 科研台账管理系统 - 软删除 CRUD 活动图
+
+|前端|
+start
+:用户操作;
+:发送 HTTP 请求\n(携带 AUTH-TOKEN);
+
+|后端路由层|
+:Blueprint 路由匹配;
+:解析请求参数;
+
+|后端服务层|
+if (操作类型?) is (查询) then
+  :构建查询条件\n(多条件模糊匹配);
+  :添加 DeleteTime IS NULL 过滤;
+  :分页计算 offset / limit;
+  :返回 { list, total };
+
+elseif (新增) then
+  :Pydantic 校验请求体;
+  :构建 Model 实例\n设置 CreateTime = now();
+  :db.add() → db.commit();
+  :返回新记录 ID;
+
+elseif (编辑) then
+  :查询 DeleteTime IS NULL\nAND Id = target;
+  if (记录存在?) is (是) then
+    :批量 setattr 更新字段\n设置 UpdateTime = now();
+    :db.commit();
+    :返回更新后记录;
+  else (否)
+    :返回 404;
+  endif
+
+elseif (删除) then
+  :查询 DeleteTime IS NULL\nAND Id = target;
+  if (记录存在?) is (是) then
+    :**软删除**\n设置 DeleteTime = now();
+    :db.commit();
+    :返回删除成功;
+  else (否)
+    :返回 404;
+  endif
+endif
+
+|数据库层|
+:SQLAlchemy ORM\n自动生成 SQL;
+:MySQL 执行;
+
+|前端|
+:接收 JSON 响应;
+if (code == 200?) is (是) then
+  :更新页面数据;
+  :ElMessage 成功提示;
+else (否)
+  :ElMessage 错误提示;
+endif
+stop
+
+@enduml
